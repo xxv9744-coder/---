@@ -1,0 +1,295 @@
+[23.03.2026 12:48] Milkiss: <!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>АЙРО-ХОКЕЙ: ТРИ КОТА (CLASSIC EDITION)</title>
+    <style>
+        :root { --gold: #ffcc00; --green: #2ecc71; --red: #ff4757; --blue: #1e90ff; --purple: #a445b2; }
+        body { 
+            background: #10ac84; 
+            background-image: repeating-linear-gradient(45deg, #1dd1a1 0, #1dd1a1 2px, transparent 0, transparent 50%);
+            background-size: 30px 30px;
+            color: white; text-align: center; font-family: 'Arial Black', sans-serif; margin: 0; overflow: hidden; 
+        }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; }
+        .window { 
+            background: linear-gradient(135deg, #2f3542, #1e2124);
+            padding: 30px; border-radius: 40px; border: 6px solid #fff; width: 600px; 
+            box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,255,255,0.1);
+        }
+        .btn { 
+            width: 80%; padding: 18px; font-size: 22px; margin: 10px; border-radius: 50px; border: none; 
+            cursor: pointer; font-weight: bold; color: #fff; transition: 0.3s; text-shadow: 1px 1px 3px #000;
+        }
+        .btn:hover { transform: scale(1.05); filter: brightness(1.2); }
+        .btn-green { background: var(--green); box-shadow: 0 6px 0 #1b8a51; }
+        .btn-gold { background: var(--gold); color: #333; box-shadow: 0 6px 0 #b89500; text-shadow: none; }
+        .btn-blue { background: var(--blue); box-shadow: 0 6px 0 #0e66b7; }
+        .btn-purple { background: var(--purple); box-shadow: 0 6px 0 #7a3285; }
+        .dual-grid { display: flex; justify-content: space-around; gap: 20px; margin: 20px 0; }
+        .side { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 25px; border: 2px solid rgba(255,255,255,0.1); flex: 1; }
+        .char-item { 
+            background: white; color: #333; padding: 10px; margin: 10px; border-radius: 15px; 
+            cursor: pointer; border: 5px solid transparent; font-size: 14px; transition: 0.2s;
+        }
+        .p1-sel { border-color: var(--blue) !important; box-shadow: 0 0 15px var(--blue); }
+        .p2-sel { border-color: var(--red) !important; box-shadow: 0 0 15px var(--red); }
+        
+        /* ЦВЕТА КАРТЫ: КЛАССИЧЕСКИЙ СВЕТЛЫЙ ЦВЕТ */
+        canvas { 
+            background: #f1f2f6; 
+            border: 15px solid var(--red); 
+            border-radius: 35px; 
+            display: none; 
+            margin: 15px auto; 
+            box-shadow: 0 0 40px rgba(0,0,0,0.4); 
+        }
+        
+        .ui { display: none; width: 1000px; margin: 5px auto; justify-content: space-between; font-size: 28px; font-weight: 900; }
+        input { padding: 12px; font-size: 18px; border-radius: 15px; width: 80%; margin: 10px; border: none; }
+        #leaderboard { font-family: Arial, sans-serif; font-size: 14px; margin-top: 15px; color: var(--gold); }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="auth-screen" class="overlay">
+        <div class="window">
+            <h1 style="color:var(--gold); font-size: 50px; margin-bottom: 20px;">AIR HOCKEY</h1>
+            <input type="text" id="username" placeholder="НИКНЕЙМ">
+            <input type="password" id="password" placeholder="ПАРОЛЬ">
+            <button class="btn btn-green" onclick="auth('login')">ВОЙТИ</button>
+            <button class="btn btn-purple" onclick="auth('reg')">РЕГИСТРАЦИЯ</button>
+            <div id="leaderboard"></div>
+        </div>
+    </div>
+
+    <div id="menu-screen" class="overlay" style="display:none">
+        <div class="window">
+            <h2 id="welcome-msg">ПРИВЕТ!</h2>
+            <p id="user-elo-display" style="font-size: 35px; color: var(--gold); margin: 10px;">0 ELO</p>
+[23.03.2026 12:48] Milkiss: <button class="btn btn-purple" onclick="showHeroes()">🧙 ВЫБРАТЬ ГЕРОЕВ</button>
+            <hr style="opacity: 0.2; margin: 20px;">
+            <button class="btn btn-green" onclick="startMode('bot')">ИГРА С БОТОМ</button>
+            <button class="btn btn-gold" onclick="startMode('p2')">РЕЖИМ НА ДВОИХ</button>
+            <button class="btn btn-blue" onclick="alert('В разработке!')">ОНЛАЙН</button>
+        </div>
+    </div>
+
+    <div id="heroes-screen" class="overlay" style="display:none">
+        <div class="window" style="width: 800px;">
+            <h2>ВЫБЕРИТЕ ПЕРСОНАЖЕЙ</h2>
+            <div class="dual-grid">
+                <div class="side" style="border-bottom: 5px solid var(--blue)">
+                    <h3 style="color:var(--blue)">ИГРОК 1</h3>
+                    <div class="char-item p1-sel" onclick="setHero(1, 'korzhik_face.png', this)">КОРЖИК</div>
+                    <div class="char-item" onclick="setHero(1, 'karamelka_face.png', this)">КАРАМЕЛЬКА</div>
+                    <div class="char-item" onclick="setHero(1, 'kompot_face.png', this)">КОМПОТ</div>
+                </div>
+                <div class="side" style="border-bottom: 5px solid var(--red)">
+                    <h3 style="color:var(--red)">ИГРОК 2</h3>
+                    <div class="char-item" onclick="setHero(2, 'korzhik_face.png', this)">КОРЖИК</div>
+                    <div class="char-item" onclick="setHero(2, 'karamelka_face.png', this)">КАРАМЕЛЬКА</div>
+                    <div class="char-item p2-sel" onclick="setHero(2, 'kompot_face.png', this)">КОМПОТ</div>
+                </div>
+            </div>
+            <button class="btn btn-green" onclick="closeHeroes()">ГОТОВО</button>
+        </div>
+    </div>
+
+    <div id="win-screen" class="overlay" style="display:none">
+        <div class="window">
+            <h1 id="win-text">ПОБЕДА!</h1>
+            <h2 id="elo-plus" style="color:var(--green)"></h2>
+            <button class="btn btn-gold" onclick="backToMenu()">В МЕНЮ</button>
+        </div>
+    </div>
+
+    <div id="ui" class="ui">
+        <div style="color:var(--blue)" id="name1">P1</div>
+        <div style="color:var(--gold)">СЧЁТ <span id="s1">0</span> : <span id="s2">0</span></div>
+        <div style="color:var(--red)" id="name2">P2</div>
+    </div>
+    <canvas id="game" width="1000" height="600"></canvas>
+</div>
+
+<script>
+const images = {};
+['korzhik_face.png', 'karamelka_face.png', 'kompot_face.png'].forEach(s => {
+    const img = new Image(); img.src = s; images[s] = img;
+});
+
+let currentUser = null;
+let users = JSON.parse(localStorage.getItem('hockey_players_v2') || '{}');
+let mode = 'bot';
+let p1 = { x: 150, y: 300, r: 55, img: 'korzhik_face.png', color: '#1e90ff' };
+let p2 = { x: 850, y: 300, r: 55, img: 'kompot_face.png', color: '#ff4757' };
+let puck = { x: 500, y: 300, dx: 0, dy: 0, r: 22, color: "#333" };
+let score1 = 0, score2 = 0;
+let keys = {};
+
+window.onkeydown = e => keys[e.code] = true;
+window.onkeyup = e => keys[e.code] = false;
+
+function refreshLB() {
+    let sorted = Object.values(users).sort((a, b) => b.elo - a.elo).slice(0, 5);
+    let html = "<b>ТОП-5 ИГРОКОВ:</b><br>";
+    if (sorted.length === 0) { html += "Пока никого нет."; } 
+    else { sorted.forEach((u, i) => { html += `${i + 1}. ${u.name.toUpperCase()} — ${u.elo} ELO<br>`; }); }
+    document.getElementById('leaderboard').innerHTML = html;
+}
+refreshLB();
+
+function auth(type) {
+    const n = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value.trim();
+    if(!n || !p) return;
+    if(type === 'reg') {
+        if(users[n]) return alert("Занято!");
+        users[n] = { name: n, pass: p, elo: 0 };
+    } else {
+        if(!users[n] || users[n].pass !== p) return alert("Ошибка!");
+    }
+    currentUser = users[n];
+    localStorage.setItem('hockey_players_v2', JSON.stringify(users));
+    document.getElementById('auth-screen').style.display = 'none';
+    showMenu();
+}
+ function showMenu() {
+    document.getElementById('menu-screen').style.display = 'flex';
+    document.getElementById('welcome-msg').innerText = "ПРИВЕТ, " + currentUser.name.toUpperCase();
+    document.getElementById('user-elo-display').innerText = currentUser.elo + " ELO";
+    refreshLB();
+}
+
+function showHeroes() { document.getElementById('heroes-screen').style.display = 'flex'; }
+function closeHeroes() { document.getElementById('heroes-screen').style.display = 'none'; }
+
+function setHero(player, img, el) {
+    const cls = player === 1 ? 'p1-sel' : 'p2-sel';
+    el.parentElement.querySelectorAll('.char-item').forEach(i => i.classList.remove(cls));
+    el.classList.add(cls);
+    if(player === 1) p1.img = img; else p2.img = img;
+}
+
+function startMode(m) {
+    mode = m;
+    document.getElementById('menu-screen').style.display = 'none';
+    document.getElementById('ui').style.display = 'flex';
+    document.getElementById('game').style.display = 'block';
+    document.getElementById('name1').innerText = currentUser.name.toUpperCase();
+    document.getElementById('name2').innerText = mode === 'bot' ? "БОТ" : "ИГРОК 2";
+    score1 = 0; score2 = 0;
+    reset();
+    requestAnimationFrame(loop);
+}
+
+function reset() {
+    p1.x = 150; p1.y = 300; p2.x = 850; p2.y = 300;
+    puck.x = 500; puck.y = 300; puck.dx = 0; puck.dy = 0;
+}
+
+function loop() {
+    const cvs = document.getElementById('game');
+    const ctx = cvs.getContext('2d');
+    if(cvs.style.display === 'none') return;
+
+    // ДВИЖЕНИЕ ИГРОКА 1 (БЕЗ ГРАНИЦЫ)
+    if(keys['KeyW'] && p1.y > p1.r) p1.y -= 8;
+    if(keys['KeyS'] && p1.y < 600 - p1.r) p1.y += 8;
+    if(keys['KeyA'] && p1.x > p1.r) p1.x -= 8;
+    if(keys['KeyD'] && p1.x < 1000 - p1.r) p1.x += 8;
+
+    // МЕДЛЕННЫЙ И ТУПОЙ БОТ
+    if(mode === 'p2') {
+        if(keys['ArrowUp'] && p2.y > p2.r) p2.y -= 8;
+        if(keys['ArrowDown'] && p2.y < 600 - p2.r) p2.y += 8;
+        if(keys['ArrowLeft'] && p2.x > p2.r) p2.x -= 8;
+        if(keys['ArrowRight'] && p2.x < 1000 - p2.r) p2.x += 8;
+    } else {
+        let bs = 2.5; // Скорость бота (МЕДЛЕННО)
+        // Бот "тупит" и реагирует только когда шайба на его половине
+        if(puck.x > 450) {
+            if(p2.y < puck.y - 15) p2.y += bs; else if(p2.y > puck.y + 15) p2.y -= bs;
+            if(p2.x < puck.x - 15) p2.x += bs; else if(p2.x > puck.x + 15) p2.x -= bs;
+        }
+    }
+
+    // Физика шайбы
+    puck.x += puck.dx; puck.y += puck.dy;
+    puck.dx *= 0.985; puck.dy *= 0.985;
+
+    if(puck.y < puck.r || puck.y > 600 - puck.r) { 
+        puck.dy *= -1; 
+        puck.y = (puck.y < puck.r) ? puck.r : 600 - puck.r; 
+    }
+    
+    if(puck.x < puck.r) {
+        if(puck.y > 200 && puck.y < 400) { score2++; reset(); }
+        else { puck.dx *= -1; puck.x = puck.r; }
+    }
+    if(puck.x > 1000 - puck.r) {
+        if(puck.y > 200 && puck.y < 400) { score1++; reset(); }
+        else { puck.dx *= -1; puck.x = 1000 - puck.r; }
+    }
+
+    // Коллизии игроков с шайбой
+    [p1, p2].forEach(p => {
+        let dx = puck.x - p.x, dy = puck.y - p.y, d = Math.sqrt(dx*dx + dy*dy);
+        if(d < p.r + puck.r) {
+            let a = Math.atan2(dy, dx);
+            puck.dx = Math.cos(a) * 16; puck.dy = Math.sin(a) * 16;
+            puck.x = p.x + (p.r + puck.r + 2) * Math.cos(a);
+            puck.y = p.y + (p.r + puck.r + 2) * Math.sin(a);
+        }
+    });
+
+    // ОТРИСОВКА ПОЛЯ
+    ctx.clearRect(0,0,1000,600);
+    
+    // Разметка (Темная на светлом фоне)
+    ctx.strokeStyle = "rgba(0,0,0,0.1)"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(500,0); ctx.lineTo(500,600); ctx.stroke();
+    ctx.beginPath(); ctx.arc(500,300,80,0,Math.PI*2); ctx.stroke();
+    
+    // Ворота (ФИКС VAR)
+    ctx.strokeStyle = "#ff4757"; ctx.lineWidth = 8;
+    ctx.strokeRect(-5, 200, 45, 200); 
+    ctx.strokeStyle = "#1e90ff";
+    ctx.strokeRect(960, 200, 45, 200);
+ // Персонажи и шайба
+    [p1, p2, puck].forEach(o => {
+        ctx.fillStyle = o.color || "#333";
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI*2); ctx.fill();
+        if(o.img && images[o.img]) {
+            ctx.save(); ctx.beginPath(); ctx.arc(o.x, o.y, o.r-2, 0, Math.PI*2); ctx.clip();
+            ctx.drawImage(images[o.img], o.x-o.r, o.y-o.r, o.r*2, o.r*2); ctx.restore();
+        }
+    });
+
+    document.getElementById('s1').innerText = score1;
+    document.getElementById('s2').innerText = score2;
+    if(score1 >= 10 || score2 >= 10) return end(score1 >= 10);
+    requestAnimationFrame(loop);
+}
+
+function end(win1) {
+    document.getElementById('game').style.display = 'none';
+    document.getElementById('ui').style.display = 'none';
+    document.getElementById('win-screen').style.display = 'flex';
+    document.getElementById('win-text').innerText = win1 ? "ИГРОК 1 ПОБЕДИЛ!" : "ИГРОК 2 ПОБЕДИЛ!";
+    if(mode === 'bot' && win1) {
+        let g = 50; currentUser.elo += g;
+        users[currentUser.name] = currentUser;
+        localStorage.setItem('hockey_players_v2', JSON.stringify(users));
+        document.getElementById('elo-plus').innerText = "+" + g + " ELO";
+    } else { document.getElementById('elo-plus').innerText = "МАТЧ ОКОНЧЕН"; }
+}
+
+function backToMenu() {
+    document.getElementById('win-screen').style.display = 'none';
+    showMenu();
+}
+</script>
+</body>
+</html>
